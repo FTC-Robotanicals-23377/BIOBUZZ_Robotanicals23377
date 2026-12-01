@@ -13,13 +13,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerImpl;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerNotifier;
 import com.qualcomm.robotcore.util.RobotLog;
 import com.qualcomm.robotcore.util.WebHandlerManager;
+import org.firstinspires.ftc.teamcode.drive.TwoWheelTrackingLocalizer;
 
 import org.firstinspires.ftc.ftccommon.external.WebHandlerRegistrar;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.drive.SampleMecanumDrive;
 import org.firstinspires.ftc.teamcode.drive.SampleTankDrive;
-import org.firstinspires.ftc.teamcode.drive.StandardTrackingWheelLocalizer;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -84,11 +84,13 @@ public final class LogFiles {
         public double tankHeadingI = SampleTankDrive.HEADING_PID.kI;
         public double tankHeadingD = SampleTankDrive.HEADING_PID.kD;
 
-        public double trackingTicksPerRev = StandardTrackingWheelLocalizer.TICKS_PER_REV;
-        public double trackingWheelRadius = StandardTrackingWheelLocalizer.WHEEL_RADIUS;
-        public double trackingGearRatio = StandardTrackingWheelLocalizer.GEAR_RATIO;
-        public double trackingLateralDistance = StandardTrackingWheelLocalizer.LATERAL_DISTANCE;
-        public double trackingForwardOffset = StandardTrackingWheelLocalizer.FORWARD_OFFSET;
+        public double trackingTicksPerRev = TwoWheelTrackingLocalizer.TICKS_PER_REV;
+        public double trackingWheelRadius = TwoWheelTrackingLocalizer.WHEEL_RADIUS;
+        public double trackingGearRatio = TwoWheelTrackingLocalizer.GEAR_RATIO;
+        public double trackingParallelX = TwoWheelTrackingLocalizer.PARALLEL_X;
+        public double trackingParallelY = TwoWheelTrackingLocalizer.PARALLEL_Y;
+        public double trackingPerpendicularX = TwoWheelTrackingLocalizer.PERPENDICULAR_X;
+        public double trackingPerpendicularY = TwoWheelTrackingLocalizer.PERPENDICULAR_Y;
 
         public RevHubOrientationOnRobot.LogoFacingDirection LOGO_FACING_DIR = DriveConstants.LOGO_FACING_DIR;
         public RevHubOrientationOnRobot.UsbFacingDirection USB_FACING_DIR = DriveConstants.USB_FACING_DIR;
@@ -227,47 +229,49 @@ public final class LogFiles {
         OpModeManagerImpl.getOpModeManagerOfActivity(
                 AppUtil.getInstance().getActivity()
         ).registerListener(notifHandler);
-
-        manager.register("/logs", session -> {
-            final StringBuilder sb = new StringBuilder();
-            sb.append("<!doctype html><html><head><title>Logs</title></head><body><ul>");
-            File[] fs = Objects.requireNonNull(ROOT.listFiles());
-            Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-            for (File f : fs) {
-                sb.append("<li><a href=\"/logs/download?file=");
-                sb.append(f.getName());
-                sb.append("\" download=\"");
-                sb.append(f.getName());
-                sb.append("\">");
-                sb.append(f.getName());
-                sb.append("</a></li>");
-            }
-            sb.append("</ul></body></html>");
-            return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.OK,
-                    NanoHTTPD.MIME_HTML, sb.toString());
-        });
-
-        manager.register("/logs/download", session -> {
-            final String[] pairs = session.getQueryParameterString().split("&");
-            if (pairs.length != 1) {
-                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.BAD_REQUEST,
-                        NanoHTTPD.MIME_PLAINTEXT, "expected one query parameter, got " + pairs.length);
-            }
-
-            final String[] parts = pairs[0].split("=");
-            if (!parts[0].equals("file")) {
-                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.BAD_REQUEST,
-                        NanoHTTPD.MIME_PLAINTEXT, "expected file query parameter, got " + parts[0]);
-            }
-
-            File f = new File(ROOT, parts[1]);
-            if (!f.exists()) {
-                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND,
-                        NanoHTTPD.MIME_PLAINTEXT, "file " + f + " doesn't exist");
-            }
-
-            return NanoHTTPD.newChunkedResponse(NanoHTTPD.Response.Status.OK,
-                    "application/json", new FileInputStream(f));
-        });
     }
 }
+
+//        // manager.register("/logs", session -> {
+//            final StringBuilder sb = new StringBuilder();
+//            sb.append("<!doctype html><html><head><title>Logs</title></head><body><ul>");
+//            File[] fs = Objects.requireNonNull(ROOT.listFiles());
+//            Arrays.sort(fs, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+//            for (File f : fs) {
+//                sb.append("<li><a href=\"/logs/download?file=");
+//                sb.append(f.getName());
+//                sb.append("\" download=\"");
+//                sb.append(f.getName());
+//                sb.append("\">");
+//                sb.append(f.getName());
+//                sb.append("</a></li>");
+//            }
+//            sb.append("</ul></body></html>");
+//            return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.OK,
+//                    NanoHTTPD.MIME_HTML, sb.toString());
+//        });
+//
+//        manager.register("/logs/download", session -> {
+//            final String[] pairs = session.getQueryParameterString().split("&");
+//            if (pairs.length != 1) {
+//                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.BAD_REQUEST,
+//                        NanoHTTPD.MIME_PLAINTEXT, "expected one query parameter, got " + pairs.length);
+//            }
+//
+//            final String[] parts = pairs[0].split("=");
+//            if (!parts[0].equals("file")) {
+//                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.BAD_REQUEST,
+//                        NanoHTTPD.MIME_PLAINTEXT, "expected file query parameter, got " + parts[0]);
+//            }
+//
+//            File f = new File(ROOT, parts[1]);
+//            if (!f.exists()) {
+//                return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.NOT_FOUND,
+//                        NanoHTTPD.MIME_PLAINTEXT, "file " + f + " doesn't exist");
+//            }
+//
+//            return NanoHTTPD.newChunkedResponse(NanoHTTPD.Response.Status.OK,
+//                    "application/json", new FileInputStream(f));
+//        });
+//    }
+//}
