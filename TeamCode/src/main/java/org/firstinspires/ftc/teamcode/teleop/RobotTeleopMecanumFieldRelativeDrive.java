@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.teleop;
 
 /* Copyright (c) 2025 FIRST. All rights reserved.
  *
@@ -34,7 +34,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
@@ -63,6 +62,11 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
 
     // private Servo launcherServo;
 
+    private DcMotorEx intakeMotor;
+    //!!!
+    private DcMotorEx flywheelMotor;
+    private DcMotorEx launcherMotor;
+
     private Servo intakeServo;
     private NormalizedColorSensor colorSensor;
     private IMU imu;
@@ -82,7 +86,18 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         frontRightDrive = hardwareMap.get(DcMotorEx.class, "front_right_drive");
         backLeftDrive = hardwareMap.get(DcMotorEx.class, "back_left_drive");
         backRightDrive = hardwareMap.get(DcMotorEx.class, "back_right_drive");
+
         colorSensor = hardwareMap.get(NormalizedColorSensor.class, "color_sensor");
+
+        intakeMotor = hardwareMap.get(DcMotorEx.class, "intake_motor");
+        intakeMotor.setDirection(DcMotor.Direction.FORWARD);
+
+        //!!!
+        flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheel_motor");
+        flywheelMotor.setDirection(DcMotor.Direction.FORWARD);
+
+        launcherMotor = hardwareMap.get(DcMotorEx.class, "launcher_motor");
+        launcherMotor.setDirection(DcMotor.Direction.FORWARD);
 
       //   launcherServo = hardwareMap.get(Servo.class, "launcher_servo");
         intakeServo = hardwareMap.get(Servo.class, "intake_servo");
@@ -193,11 +208,26 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         telemetry.addLine(Integer.toString(count));
 
         if (gamepad1.b){
-            intakeServo.setPosition(-0.5);
+            //   intakeServo.setPosition(-0.5);
+            intakeMotor.setPower(1);
         }
         if(gamepad1.left_bumper){
             intakeServo.setPosition(0.0);
+            intakeMotor.setPower(0.0);
         }
+        if (gamepad1.x){
+            flywheelMotor.setPower(-0.6);
+        }
+        if(gamepad1.right_bumper){
+            flywheelMotor.setPower(0.0);;
+        }
+        if (gamepad1.a){
+            launcherMotor.setPower(-0.7);
+        }
+        if(gamepad1.right_bumper){
+            launcherMotor.setPower(0.0);
+        }
+
     }
 
     // This routine drives the robot field relative
@@ -247,3 +277,4 @@ public class RobotTeleopMecanumFieldRelativeDrive extends OpMode {
         backRightDrive.setPower(maxSpeed * (backRightPower / maxPower));
     }
 }
+
